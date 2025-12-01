@@ -1,0 +1,165 @@
+# path: sentinel-xdr/config/rules.yaml
+rules:
+  - id: R_BRUTE_FORCE_SSH
+    threat_id: T01
+    name: SSH brute-force from single IP
+    severity: HIGH
+    match:
+      event_type: AUTH_FAIL
+    group_by: src_ip
+    window_minutes: 10
+    threshold: 8
+    min_unique_users: 2
+
+  - id: R_CRED_STUFFING
+    threat_id: T02
+    name: Credential stuffing against multiple accounts
+    severity: HIGH
+    match:
+      event_type: AUTH_FAIL
+    group_by: src_ip
+    window_minutes: 15
+    threshold: 15
+    min_unique_users: 5
+
+  - id: R_ACCOUNT_TAKEOVER
+    threat_id: T03
+    name: Account takeover after many failures
+    severity: CRITICAL
+    sequence:
+      pre_event: AUTH_FAIL
+      post_event: AUTH_SUCCESS
+      window_minutes: 10
+      min_pre_count: 6
+    correlate_by: [user, src_ip]
+
+  - id: R_LATERAL_MOVEMENT
+    threat_id: T04
+    name: Lateral movement across multiple hosts
+    severity: HIGH
+    match:
+      event_type: AUTH_SUCCESS
+    group_by: user
+    window_minutes: 30
+    min_unique_assets: 3
+
+  - id: R_PRIV_ESC_HEAVY_SUDO
+    threat_id: T05
+    name: Heavy sudo activity (possible privilege escalation)
+    severity: HIGH
+    match:
+      event_type: PRIV_ESC
+    group_by: user
+    window_minutes: 30
+    threshold: 10
+
+  - id: R_DATA_EXFIL_SIM
+    threat_id: T06
+    name: Data exfiltration pattern (simulated by mass file access)
+    severity: HIGH
+    match:
+      event_type: FILE_ACCESS
+    group_by: user
+    window_minutes: 15
+    threshold: 200
+
+  - id: R_INSIDER_THREAT
+    threat_id: T07
+    name: Insider threat risk (multiple anomalies by same user)
+    severity: HIGH
+    multi_alert:
+      by: user
+      min_distinct_threats: 3
+      lookback_hours: 24
+
+  - id: R_MALWARE_ACTIVITY
+    threat_id: T08
+    name: Malware-like behavior (suspicious commands)
+    severity: HIGH
+    match:
+      event_type: PRIV_ESC
+    command_keywords:
+      - "nc "
+      - "bash -i"
+      - "curl http"
+      - "wget http"
+      - "sh -c"
+      - "python -c"
+
+  - id: R_PERSISTENCE_MECH
+    threat_id: T09
+    name: Persistence-related activity (cron / autorun commands)
+    severity: MEDIUM
+    match:
+      event_type: PRIV_ESC
+    command_keywords:
+      - "crontab"
+      - "/etc/cron."
+      - "systemctl enable"
+      - "rc.local"
+
+  - id: R_API_ABUSE
+    threat_id: T10
+    name: Suspicious API / endpoint abuse
+    severity: MEDIUM
+    match:
+      event_type: API_CALL
+    window_minutes: 10
+    threshold: 200
+    group_by: src_ip
+
+  - id: R_CMD_INJECTION
+    threat_id: T11
+    name: Possible command injection attempt
+    severity: HIGH
+    match:
+      event_type: WEB_REQUEST
+    payload_markers:
+      - ";"
+      - "&&"
+      - "|"
+      - "$( "
+      - "`"
+      - "../"
+
+  - id: R_ABNORMAL_UESR_BEHAV
+    threat_id: T12
+    name: Abnormal user activity (time-of-day + volume)
+    severity: MEDIUM
+    match:
+      event_type: AUTH_SUCCESS
+    out_of_hours:
+      start_hour: 0
+      end_hour: 6
+    min_events: 5
+    window_minutes: 60
+
+  - id: R_MASS_FILE_ACCESS
+    threat_id: T13
+    name: Mass file access (possible data collection)
+    severity: HIGH
+    match:
+      event_type: FILE_ACCESS
+    group_by: user
+    threshold: 500
+    window_minutes: 10
+
+  - id: R_PROXY_ABUSE
+    threat_id: T14
+    name: Proxy / tunnel misuse
+    severity: MEDIUM
+    match:
+      event_type: PROXY_CONN
+    group_by: src_ip
+    threshold: 100
+    window_minutes: 15
+
+  - id: R_VPN_MISUSE
+    threat_id: T15
+    name: VPN misuse (suspicious geo or session pattern)
+    severity: MEDIUM
+    match:
+      event_type: VPN_LOGIN
+    group_by: user
+    window_minutes: 60
+    max_unique_countries: 2

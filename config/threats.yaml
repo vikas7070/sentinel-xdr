@@ -1,0 +1,47 @@
+# path: sentinel-xdr/config/threats.yaml
+threats:
+  T01:
+    name: Brute force
+    category: Credential Attacks
+  T02:
+    name: Credential stuffing
+    category: Credential Attacks
+  T03:
+    name: Account takeover
+    category: Identity / Account Abuse
+  T04:
+    name: Lateral movement
+    category: Lateral Movement
+  T05:
+    name: Privilege escalation
+    category: Privilege / Access
+  T06:
+    name: Data exfiltration
+    category: Data Security
+  T07:
+    name: Insider threat
+    category: Insider Risk
+  T08:
+    name: Malware activity
+    category: Malware / EDR
+  T09:
+    name: Persistence mechanism
+    category: Persistence
+  T10:
+    name: Suspicious API abuse
+    category: Application Abuse
+  T11:
+    name: Command injection
+    category: Application Abuse
+  T12:
+    name: Abnormal user behavior
+    category: UEBA
+  T13:
+    name: Mass file access
+    category: Data Security
+  T14:
+    name: Proxy abuse
+    category: Network Abuse
+  T15:
+    name: VPN misuse
+    category: Network Abuse

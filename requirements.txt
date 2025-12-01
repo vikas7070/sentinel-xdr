@@ -1,0 +1,2 @@
+# path: sentinel-xdr/requirements.txt
+pyyaml
