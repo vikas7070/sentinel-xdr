@@ -28,3 +28,38 @@ def compute_incident_severity(alerts: List[Alert]) -> str:
         max_idx += 1
 
     return SEVERITY_ORDER[max_idx]
+
+
+def compute_incident_risk_score(alerts: List[Alert]) -> int:
+    """
+    Compute a 0–100 risk score based on:
+    - alert severity
+    - alert confidence
+    - number of alerts
+
+    Simple model:
+      severity_weight: LOW=10, MED=25, HIGH=40, CRIT=50
+      risk = sum(severity_weight * confidence) clipped to 100
+    """
+    if not alerts:
+        return 0
+
+    sev_weight = {
+        "LOW": 10,
+        "MEDIUM": 25,
+        "HIGH": 40,
+        "CRITICAL": 50,
+    }
+
+    score = 0.0
+    for a in alerts:
+        sev = a.severity.upper()
+        w = sev_weight.get(sev, 20)
+        conf = float(a.confidence or 0.7)
+        score += w * conf
+
+    # light bonus if many alerts
+    if len(alerts) >= 5:
+        score *= 1.2
+
+    return int(min(score, 100))

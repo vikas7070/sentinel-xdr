@@ -4,6 +4,7 @@ rules:
     threat_id: T01
     name: SSH brute-force from single IP
     severity: HIGH
+    confidence: 0.8
     match:
       event_type: AUTH_FAIL
     group_by: src_ip
@@ -15,6 +16,7 @@ rules:
     threat_id: T02
     name: Credential stuffing against multiple accounts
     severity: HIGH
+    confidence: 0.85
     match:
       event_type: AUTH_FAIL
     group_by: src_ip
@@ -26,6 +28,7 @@ rules:
     threat_id: T03
     name: Account takeover after many failures
     severity: CRITICAL
+    confidence: 0.9
     sequence:
       pre_event: AUTH_FAIL
       post_event: AUTH_SUCCESS
@@ -37,6 +40,7 @@ rules:
     threat_id: T04
     name: Lateral movement across multiple hosts
     severity: HIGH
+    confidence: 0.75
     match:
       event_type: AUTH_SUCCESS
     group_by: user
@@ -47,6 +51,7 @@ rules:
     threat_id: T05
     name: Heavy sudo activity (possible privilege escalation)
     severity: HIGH
+    confidence: 0.7
     match:
       event_type: PRIV_ESC
     group_by: user
@@ -57,6 +62,7 @@ rules:
     threat_id: T06
     name: Data exfiltration pattern (simulated by mass file access)
     severity: HIGH
+    confidence: 0.7
     match:
       event_type: FILE_ACCESS
     group_by: user
@@ -67,6 +73,7 @@ rules:
     threat_id: T07
     name: Insider threat risk (multiple anomalies by same user)
     severity: HIGH
+    confidence: 0.6
     multi_alert:
       by: user
       min_distinct_threats: 3
@@ -76,6 +83,7 @@ rules:
     threat_id: T08
     name: Malware-like behavior (suspicious commands)
     severity: HIGH
+    confidence: 0.75
     match:
       event_type: PRIV_ESC
     command_keywords:
@@ -90,6 +98,7 @@ rules:
     threat_id: T09
     name: Persistence-related activity (cron / autorun commands)
     severity: MEDIUM
+    confidence: 0.65
     match:
       event_type: PRIV_ESC
     command_keywords:
@@ -102,6 +111,7 @@ rules:
     threat_id: T10
     name: Suspicious API / endpoint abuse
     severity: MEDIUM
+    confidence: 0.6
     match:
       event_type: API_CALL
     window_minutes: 10
@@ -112,6 +122,7 @@ rules:
     threat_id: T11
     name: Possible command injection attempt
     severity: HIGH
+    confidence: 0.7
     match:
       event_type: WEB_REQUEST
     payload_markers:
@@ -126,6 +137,7 @@ rules:
     threat_id: T12
     name: Abnormal user activity (time-of-day + volume)
     severity: MEDIUM
+    confidence: 0.6
     match:
       event_type: AUTH_SUCCESS
     out_of_hours:
@@ -138,6 +150,7 @@ rules:
     threat_id: T13
     name: Mass file access (possible data collection)
     severity: HIGH
+    confidence: 0.7
     match:
       event_type: FILE_ACCESS
     group_by: user
@@ -148,6 +161,7 @@ rules:
     threat_id: T14
     name: Proxy / tunnel misuse
     severity: MEDIUM
+    confidence: 0.6
     match:
       event_type: PROXY_CONN
     group_by: src_ip
@@ -158,6 +172,7 @@ rules:
     threat_id: T15
     name: VPN misuse (suspicious geo or session pattern)
     severity: MEDIUM
+    confidence: 0.6
     match:
       event_type: VPN_LOGIN
     group_by: user

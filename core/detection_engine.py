@@ -28,7 +28,7 @@ class DetectionEngine:
         alerts.extend(self._run_simple_rules(events))
         alerts.extend(self._run_sequence_rules(events))
         alerts.extend(self._run_keyword_rules(events))
-        # Multi-alert rules (like insider threat) will be handled during correlation/risk.
+        # multi-alert (like insider) will be handled during correlation / risk
         return alerts
 
     # ---------- SIMPLE WINDOW RULES ----------
@@ -44,7 +44,7 @@ class DetectionEngine:
             window = dt.timedelta(minutes=rule.get("window_minutes", 10))
             threshold = rule.get("threshold", None)
 
-            if not threshold:
+            if not threshold or not event_type:
                 continue
 
             # Filter events by type
@@ -175,6 +175,11 @@ class DetectionEngine:
         threat_info = self.threat_meta.get(threat_id, {})
         name = rule["name"]
         severity = rule.get("severity", "MEDIUM")
+        rule_conf = float(rule.get("confidence", 0.7))
+
+        phase = threat_info.get("phase", "unknown")
+        category = threat_info.get("category")
+        priority = threat_info.get("priority")
 
         first = events[0]
         last = events[-1]
@@ -189,8 +194,19 @@ class DetectionEngine:
             "asset_count": len(assets),
             "event_count": len(events),
             "threat_name": threat_info.get("name"),
-            "threat_category": threat_info.get("category"),
+            "threat_category": category,
+            "threat_phase": phase,
+            "threat_priority": priority,
         }
+
+        tags: List[str] = []
+        if category:
+            tags.append(f"category:{category}")
+        if phase:
+            tags.append(f"phase:{phase}")
+        if priority:
+            tags.append(f"priority:{priority}")
+        tags.append(f"rule:{rule['id']}")
 
         return Alert(
             id=f"ALERT_{rule['id']}_{int(first.ts.timestamp())}",
@@ -205,4 +221,7 @@ class DetectionEngine:
             primary_ip=next(iter(ips)) if ips else "",
             events=events,
             context=context,
+            confidence=rule_conf,
+            kill_chain_phase=phase,
+            tags=tags,
         )

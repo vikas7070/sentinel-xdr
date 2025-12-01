@@ -23,7 +23,14 @@ class Event:
 
 @dataclass
 class Alert:
-    """Single detection output from rule engine."""
+    """
+    Single detection output from rule engine.
+
+    v2 fields added:
+    - confidence: float (0–1)
+    - kill_chain_phase: str
+    - tags: list of labels useful for hunting / triage
+    """
     id: str
     rule_id: str
     threat_id: str
@@ -37,14 +44,31 @@ class Alert:
     events: List[Event]
     context: Dict[str, Any]
 
+    # v2
+    confidence: float = 0.7
+    kill_chain_phase: str = "unknown"
+    tags: List[str] = field(default_factory=list)
+
 
 @dataclass
 class Incident:
-    """Correlated group of alerts representing one attack/story."""
+    """
+    Correlated group of alerts representing one attack/story.
+
+    v2 fields added:
+    - risk_score: 0–100 combined risk
+    - kill_chain_phases: distinct phases involved
+    - tags: merged tags from alerts
+    """
     id: str
     title: str
     severity: str
     threat_ids: List[str]
     alerts: List[Alert]
-    entities: Dict[str, Any]  # users, IPs, assets, etc.
+    entities: Dict[str, Any]
     recommendations: List[str]
+
+    # v2
+    risk_score: int = 0
+    kill_chain_phases: List[str] = field(default_factory=list)
+    tags: List[str] = field(default_factory=list)

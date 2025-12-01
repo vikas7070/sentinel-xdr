@@ -3,45 +3,89 @@ threats:
   T01:
     name: Brute force
     category: Credential Attacks
+    phase: initial-access
+    priority: HIGH
+
   T02:
     name: Credential stuffing
     category: Credential Attacks
+    phase: initial-access
+    priority: HIGH
+
   T03:
     name: Account takeover
     category: Identity / Account Abuse
+    phase: execution
+    priority: CRITICAL
+
   T04:
     name: Lateral movement
     category: Lateral Movement
+    phase: lateral-movement
+    priority: CRITICAL
+
   T05:
     name: Privilege escalation
     category: Privilege / Access
+    phase: privilege-escalation
+    priority: HIGH
+
   T06:
     name: Data exfiltration
     category: Data Security
+    phase: exfiltration
+    priority: CRITICAL
+
   T07:
     name: Insider threat
     category: Insider Risk
+    phase: multiple
+    priority: HIGH
+
   T08:
     name: Malware activity
     category: Malware / EDR
+    phase: execution
+    priority: HIGH
+
   T09:
     name: Persistence mechanism
     category: Persistence
+    phase: persistence
+    priority: HIGH
+
   T10:
     name: Suspicious API abuse
     category: Application Abuse
+    phase: discovery
+    priority: MEDIUM
+
   T11:
     name: Command injection
     category: Application Abuse
+    phase: execution
+    priority: HIGH
+
   T12:
     name: Abnormal user behavior
     category: UEBA
+    phase: multiple
+    priority: MEDIUM
+
   T13:
     name: Mass file access
     category: Data Security
+    phase: collection
+    priority: HIGH
+
   T14:
     name: Proxy abuse
     category: Network Abuse
+    phase: command-and-control
+    priority: HIGH
+
   T15:
     name: VPN misuse
     category: Network Abuse
+    phase: initial-access
+    priority: MEDIUM
